@@ -1,3 +1,7 @@
+## 🚀 Live Demo
+
+Try the app here: **[MusicAI Live Demo](https://codealphaaimusicai-c27wpc9tduqgksfmp7tinb.streamlit.app/)**
+
 # MusicAI
 
 An end-to-end **AI music composition system** that learns patterns from MIDI datasets and generates original pieces using a deep **PyTorch LSTM** — with a Streamlit interface for interactive creation.
