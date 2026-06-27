@@ -8,7 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.generate import run_generation
+from src.bundle import export_bundle_zip, load_session_from_zip
+from src.generate import compose_with_session, run_generation
 from src.midi_utils import render_tokens_to_wav
 from src.train import load_trained_model
 from src.utils import load_config, load_vocabulary, resolve_path
@@ -47,10 +48,25 @@ def main() -> None:
     check("notes generated", result["num_notes"] == 30, str(result["num_notes"]))
     check("wav preview created", wav_path is not None and wav_path.exists(), str(wav_path))
 
-    # Direct synthesis test
     test_wav = resolve_path("output/test_synth.wav")
     render_tokens_to_wav(["C4", "E4", "G4"], test_wav, note_duration=0.3)
     check("wav synthesis works", test_wav.exists() and test_wav.stat().st_size > 0)
+
+    bundle_path = resolve_path("models/musicai_bundle.zip")
+    export_bundle_zip(
+        model_path,
+        processed_dir / "vocabulary.json",
+        processed_dir / "training_sequences.pkl",
+        bundle_path,
+    )
+    check("bundle exported", bundle_path.exists(), str(bundle_path))
+
+    session = load_session_from_zip(bundle_path.read_bytes())
+    check("bundle loads", session.n_vocab > 0, session.summary)
+
+    composed = compose_with_session(session, num_generate=20, temperature=1.0)
+    check("in-memory compose works", len(composed["midi_bytes"]) > 0)
+    check("wav bytes generated", len(composed["wav_bytes"]) > 0)
 
     print("\nAll local tests passed.")
 

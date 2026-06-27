@@ -40,6 +40,16 @@ python -m src.generate
 streamlit run app.py
 ```
 
+### Streamlit Cloud (upload-your-model flow)
+
+The hosted app does **not** ship a pre-trained model. Users upload a bundle:
+
+```bash
+python scripts/export_bundle.py
+```
+
+Upload `models/musicai_bundle.zip` in the app → compose → download MIDI.
+
 ## Full Maestro Dataset
 
 For production-quality results, download the [Maestro v3.0.0](https://magenta.tensorflow.org/datasets/maestro) dataset (~10 GB):
@@ -125,4 +135,11 @@ brew install fluid-synth
 
 ## License
 
-MIT — use freely for learning and creative projects.
+Copyright (c) 2026 Maria Batool. **All Rights Reserved.**
+
+This project is **proprietary**. You may not use, copy, modify, distribute, or
+create derivative works from this code without **explicit written permission**
+from the author.
+
+See [LICENSE](LICENSE) for full terms. For licensing requests, open an issue or
+contact the repository owner on GitHub.

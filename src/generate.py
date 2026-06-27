@@ -10,7 +10,13 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from src.midi_utils import create_midi_from_notes, render_audio
+from src.midi_utils import (
+    create_midi_from_notes,
+    render_audio,
+    tokens_to_midi_bytes,
+    tokens_to_wav_bytes,
+)
+from src.bundle import MusicAISession
 from src.train import load_trained_model
 from src.utils import load_config, load_vocabulary, resolve_path
 
@@ -60,6 +66,37 @@ def generate_notes(
             pattern = pattern[1:]
 
     return prediction_output
+
+
+def compose_with_session(
+    session: MusicAISession,
+    instrument: str = "Acoustic Grand Piano",
+    num_generate: int = 500,
+    temperature: float = 1.0,
+    seed_pattern: list[int] | None = None,
+    note_duration: float = 0.5,
+) -> dict:
+    """Generate music in memory using a loaded session (for Streamlit upload flow)."""
+    tokens = generate_notes(
+        model=session.model,
+        network_input=session.network_input,
+        pitchnames=session.pitchnames,
+        n_vocab=session.n_vocab,
+        num_generate=num_generate,
+        temperature=temperature,
+        seed_pattern=seed_pattern,
+    )
+
+    midi_bytes = tokens_to_midi_bytes(tokens, instrument_name=instrument, note_duration=note_duration)
+    wav_bytes = tokens_to_wav_bytes(tokens, note_duration=note_duration)
+
+    return {
+        "tokens": tokens,
+        "midi_bytes": midi_bytes,
+        "wav_bytes": wav_bytes,
+        "num_notes": len(tokens),
+        "temperature": temperature,
+    }
 
 
 def run_generation(

@@ -172,6 +172,7 @@ def run_training(config_path: Path | None = None) -> dict:
         "model_path": str(best_model_path),
     }
     print(f"Training complete. Best validation loss: {best_val:.4f}")
+    print("Export for Streamlit upload: python scripts/export_bundle.py")
     return summary
 
 

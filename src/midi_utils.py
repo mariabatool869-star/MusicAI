@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import wave
 from pathlib import Path
 
@@ -30,6 +31,56 @@ def _frequencies_for_token(token: str) -> list[float]:
     if "." in token:
         return [note.Note(p).pitch.frequency for p in token.split(".")]
     return [note.Note(token).pitch.frequency]
+
+
+def tokens_to_midi_bytes(
+    tokens: list[str],
+    instrument_name: str = "Acoustic Grand Piano",
+    note_duration: float = 0.5,
+) -> bytes:
+    """Build MIDI bytes in memory (for Streamlit download without disk writes)."""
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(suffix=".mid", delete=False) as tmp:
+        tmp_path = Path(tmp.name)
+
+    try:
+        create_midi_from_notes(tokens, tmp_path, instrument_name, note_duration)
+        return tmp_path.read_bytes()
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
+def tokens_to_wav_bytes(
+    tokens: list[str],
+    note_duration: float = 0.5,
+    sample_rate: int = 44100,
+) -> bytes:
+    """Synthesize WAV bytes in memory."""
+    samples_per_note = max(1, int(sample_rate * note_duration))
+    t = np.linspace(0, note_duration, samples_per_note, endpoint=False)
+    envelope = np.exp(-3 * t / max(note_duration, 0.01))
+
+    chunks: list[np.ndarray] = []
+    for token in tokens:
+        freqs = _frequencies_for_token(token)
+        tone = sum(np.sin(2 * np.pi * f * t) for f in freqs) / len(freqs)
+        chunks.append(tone * envelope * 0.25)
+
+    if not chunks:
+        raise ValueError("No tokens to render.")
+
+    audio = np.clip(np.concatenate(chunks), -1.0, 1.0)
+    pcm = (audio * 32767).astype(np.int16)
+
+    buffer = io.BytesIO()
+    with wave.open(buffer, "w") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm.tobytes())
+
+    return buffer.getvalue()
 
 
 def create_midi_from_notes(
