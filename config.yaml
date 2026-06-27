@@ -1,0 +1,36 @@
+# AI Music Generator — training & generation defaults
+data:
+  midi_dir: data/midi_files
+  processed_dir: data/processed
+  min_note_count: 100
+  sequence_length: 100
+  validation_split: 0.12
+
+model:
+  lstm_units: 512
+  dense_units: 256
+  dropout: 0.3
+  bidirectional: false
+
+training:
+  epochs: 100
+  batch_size: 64
+  patience: 15
+  checkpoint_dir: models/checkpoints
+  best_model_path: models/best_model.pt
+
+generation:
+  default_length: 500
+  default_temperature: 1.0
+  output_dir: output
+  note_duration: 0.5
+
+instruments:
+  - Acoustic Grand Piano
+  - Violin
+  - Trumpet
+  - Synth Lead
+  - Flute
+  - Cello
+  - Electric Guitar (clean)
+  - Church Organ

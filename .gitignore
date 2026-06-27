@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.py[cod]
+*.pt
+*.keras
+*.h5
+data/processed/
+models/checkpoints/
+models/*.pt
+models/training_history.json
+output/*.mid
+output/*.wav
+.env
+.DS_Store
